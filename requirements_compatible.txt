@@ -1,0 +1,22 @@
+# --- Core FastAPI & Web Server (Compatible versions) ---
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-dotenv==1.0.1
+pydantic==1.10.13
+
+# --- Azure OpenAI Integration ---
+openai==1.40.0
+
+# --- AI, Embeddings & Data (EXACT DELIBOT WORKING VERSIONS) ---
+# These versions are proven to work together without conflicts
+numpy==1.26.4
+sentence-transformers==2.7.0
+chromadb==0.4.24
+
+# --- Document Processing ---
+python-multipart
+pypdf
+python-docx
+
+# --- System Monitoring ---
+psutil

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecApp Premium - Analizador de Documentos de Seguros</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.0"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'insurance-blue': '#1e40af',
+                        'insurance-light': '#dbeafe',
+                        'success-green': '#10b981',
+                        'warning-orange': '#f59e0b',
+                        'error-red': '#ef4444'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .drag-over {
+            border-color: #3b82f6 !important;
+            background-color: #dbeafe !important;
+            transform: scale(1.02);
+        }
+        
+        .upload-zone {
+            transition: all 0.3s ease;
+        }
+        
+        .pulse-border {
+            animation: pulse-border 2s infinite;
+        }
+        
+        @keyframes pulse-border {
+            0%, 100% { border-color: #6366f1; }
+            50% { border-color: #3b82f6; }
+        }
+        
+        .processing {
+            animation: processing 2s infinite;
+        }
+        
+        @keyframes processing {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-card {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header Premium -->
+    <header class="bg-gradient-to-r from-insurance-blue to-blue-600 text-white">
+        <div class="container mx-auto px-6 py-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-4xl font-bold mb-2">🏆 RecApp Premium</h1>
+                    <p class="text-blue-100 text-lg">Analizador Inteligente de Documentos de Seguros</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-sm text-blue-200">Version 2.0.0</div>
+                    <div class="text-sm text-blue-200">Powered by GPT-5-mini</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Upload Section -->
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-semibold text-gray-800 mb-4">Sube tu Documento de Seguro</h2>
+                <p class="text-gray-600 text-lg">Arrastra y suelta contratos, pólizas o reclamos para análisis instantáneo con IA</p>
+            </div>
+
+            <!-- Drag and Drop Zone -->
+            <div id="upload-zone" class="upload-zone border-4 border-dashed border-gray-300 rounded-2xl p-12 text-center bg-white hover:bg-gray-50 cursor-pointer mb-8">
+                <div id="upload-content">
+                    <svg class="mx-auto h-24 w-24 text-gray-400 mb-6" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                        <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <h3 class="text-2xl font-semibold text-gray-700 mb-3">Arrastra aquí tu documento</h3>
+                    <p class="text-gray-500 mb-6">O haz clic para seleccionar archivo</p>
+                    <div class="flex justify-center space-x-4 mb-4">
+                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">.PDF</span>
+                        <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">.DOCX</span>
+                        <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-medium">.TXT</span>
+                    </div>
+                    <p class="text-xs text-gray-400">Tamaño máximo: 10MB</p>
+                </div>
+                <input type="file" id="file-input" class="hidden" accept=".pdf,.docx,.txt">
+            </div>
+
+            <!-- Processing Status -->
+            <div id="processing-status" class="hidden text-center mb-8">
+                <div class="bg-white rounded-xl p-8 border border-gray-200">
+                    <div class="processing inline-block">
+                        <svg class="animate-spin h-12 w-12 text-insurance-blue mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-700 mb-2">Procesando documento...</h3>
+                    <p id="processing-message" class="text-gray-500">Extrayendo texto y analizando con IA</p>
+                    <div id="file-info" class="mt-4 text-sm text-gray-600"></div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results-section" class="hidden">
+                <!-- Document Info Card -->
+                <div class="bg-white rounded-xl p-6 mb-6 border border-gray-200 result-card fade-in">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <svg class="w-6 h-6 text-insurance-blue mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Información del Documento
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="text-sm text-gray-500">Archivo</div>
+                            <div id="doc-filename" class="font-semibold text-gray-800"></div>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="text-sm text-gray-500">Tipo</div>
+                            <div id="doc-type" class="font-semibold text-gray-800"></div>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="text-sm text-gray-500">Tamaño del Texto</div>
+                            <div id="doc-length" class="font-semibold text-gray-800"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Intent Classification Card -->
+                <div class="bg-white rounded-xl p-6 mb-6 border border-gray-200 result-card">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <svg class="w-6 h-6 text-success-green mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                        Clasificación de Intención
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <div class="text-sm text-gray-500 mb-2">Intención Detectada</div>
+                            <div id="intent-type" class="text-2xl font-bold"></div>
+                        </div>
+                        <div>
+                            <div class="text-sm text-gray-500 mb-2">Nivel de Confianza</div>
+                            <div class="flex items-center">
+                                <div class="flex-1 bg-gray-200 rounded-full h-3 mr-3">
+                                    <div id="confidence-bar" class="h-3 rounded-full transition-all duration-500"></div>
+                                </div>
+                                <span id="confidence-text" class="text-sm font-semibold"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="text-sm text-gray-500 mb-2">Razonamiento</div>
+                        <div id="intent-reasoning" class="text-gray-700 bg-gray-50 rounded-lg p-3"></div>
+                    </div>
+                </div>
+
+                <!-- AI Analysis Results Card -->
+                <div class="bg-white rounded-xl p-6 border border-gray-200 result-card">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <svg class="w-6 h-6 text-purple-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                        </svg>
+                        Análisis Especializado con IA
+                    </h3>
+                    <div id="agent-info" class="mb-4">
+                        <div class="inline-flex items-center bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                            <span id="agent-name">Agente IA</span>
+                        </div>
+                    </div>
+                    <div id="analysis-content" class="space-y-4">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Section -->
+            <div id="error-section" class="hidden">
+                <div class="bg-red-50 border border-red-200 rounded-xl p-6">
+                    <h3 class="text-xl font-semibold text-red-800 mb-2 flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Error en el Procesamiento
+                    </h3>
+                    <p id="error-message" class="text-red-700"></p>
+                    <button id="retry-button" class="mt-4 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                        Intentar Nuevamente
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <p class="text-gray-600">
+                RecApp Premium v2.0.0 - Powered by GPT-5-mini | 
+                <a href="/docs" class="text-insurance-blue hover:underline">API Documentation</a> |
+                <a href="/health" class="text-insurance-blue hover:underline">System Status</a>
+            </p>
+        </div>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
